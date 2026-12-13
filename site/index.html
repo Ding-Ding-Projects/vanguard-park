@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanguard Park: park Riot Vanguard while you are not playing</title>
+<meta name="description" content="A League of Legends launcher that switches Riot Vanguard off while you are not playing and back on when you press Play.">
+<style>
+  :root { --bg:#141218; --card:#211F26; --on:#E6E0E9; --muted:#CAC4D0; --primary:#D0BCFF; --on-primary:#381E72; --outline:#938F99; }
+  @media (prefers-color-scheme: light) { :root { --bg:#FEF7FF; --card:#F3EDF7; --on:#1D1B20; --muted:#49454F; --primary:#6750A4; --on-primary:#FFFFFF; --outline:#79747E; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 "Segoe UI Variable","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--on); }
+  main { max-width:880px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:clamp(28px,6vw,44px); line-height:1.15; margin:24px 0 8px; }
+  h2 { margin-top:40px; }
+  p.lead { color:var(--muted); font-size:18px; }
+  .btn { display:inline-block; background:var(--primary); color:var(--on-primary); padding:12px 24px; border-radius:24px; text-decoration:none; font-weight:600; margin:8px 8px 0 0; }
+  .btn.out { background:transparent; color:var(--primary); border:1px solid var(--outline); }
+  .btn:focus-visible { outline:3px solid var(--on); outline-offset:2px; }
+  .card { background:var(--card); border-radius:16px; padding:20px; margin:16px 0; }
+  .steps { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  .steps button { background:transparent; color:var(--primary); border:1px solid var(--outline); border-radius:20px; padding:8px 16px; font:inherit; cursor:pointer; min-height:44px; }
+  .steps button[aria-pressed="true"] { background:var(--primary); color:var(--on-primary); }
+  code { background:var(--card); padding:2px 6px; border-radius:6px; }
+  table { width:100%; border-collapse:collapse; }
+  td, th { text-align:left; padding:8px; border-bottom:1px solid var(--outline); vertical-align:top; }
+  small { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vanguard Park</h1>
+  <p class="lead">A League of Legends launcher that keeps Riot Vanguard switched off while you are not playing, so its always-on kernel driver is not loaded during the rest of your day.</p>
+  <a class="btn" href="https://github.com/Ding-Ding-Projects/vanguard-park/releases/latest">Download for Windows</a>
+  <a class="btn out" href="https://github.com/Ding-Ding-Projects/vanguard-park">Source code</a>
+
+  <h2>Walk through a session</h2>
+  <p>Pick a step to see what Vanguard Park does. This is an explanation, not a live run of the app.</p>
+  <div class="steps" role="group" aria-label="Session steps">
+    <button aria-pressed="true" data-step="0">1. Press Play</button>
+    <button aria-pressed="false" data-step="1">2. Restart</button>
+    <button aria-pressed="false" data-step="2">3. Play League</button>
+    <button aria-pressed="false" data-step="3">4. Close League</button>
+  </div>
+  <div class="card" id="step" aria-live="polite"></div>
+
+  <h2>What it changes, exactly</h2>
+  <table>
+    <tr><th>Parked</th><td><code>vgk</code> and <code>vgc</code> start type set to Disabled. The previous values are saved first.</td></tr>
+    <tr><th>Unparked</th><td>The saved start types are restored exactly and read back.</td></tr>
+    <tr><th>Never</th><td>Vanguard is never touched while League is running, and no game or Vanguard file is modified.</td></tr>
+  </table>
+
+  <h2>Why a restart?</h2>
+  <p>Vanguard's driver loads only at boot. Turning it back on therefore needs one restart before you can play. Turning it off usually takes effect at the next restart too, because Windows tends to keep a boot driver loaded until then. Vanguard Park offers a restart button but never restarts without your confirmation.</p>
+
+  <p><small>Not affiliated with or endorsed by Riot Games. MIT licensed.</small></p>
+</main>
+<script>
+  const steps = [
+    "You press <b>Play</b>. Vanguard is parked, so Vanguard Park restores its original start types after one Windows administrator prompt.",
+    "Vanguard only loads at boot, so you restart Windows. Vanguard Park left a one-time sign-in entry so it starts again by itself.",
+    "After you sign in, Vanguard Park sees Vanguard is loaded and launches League through the Riot Client. Play as normal.",
+    "You close League. After 20 quiet seconds Vanguard Park parks Vanguard again, so it stays off for the rest of your day."
+  ];
+  const box = document.getElementById("step");
+  const buttons = document.querySelectorAll(".steps button");
+  function show(i) {
+    box.innerHTML = steps[i];
+    buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+    try { localStorage.setItem("vp-step", i); } catch (e) {}
+  }
+  buttons.forEach(b => b.addEventListener("click", () => show(Number(b.dataset.step))));
+  let saved = 0; try { saved = Number(localStorage.getItem("vp-step")) || 0; } catch (e) {}
+  show(Math.min(Math.max(saved, 0), steps.length - 1));
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<Window x:Class="VanguardPark.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Vanguard Park" Width="820" Height="700" MinWidth="520" MinHeight="600"
+        Background="{StaticResource FallbackBackdrop}" FontFamily="Segoe UI Variable Display, Segoe UI"
+        Foreground="{StaticResource OnSurface}"
+        WindowStartupLocation="CenterScreen">
+  <WindowChrome.WindowChrome>
+    <WindowChrome GlassFrameThickness="-1" CaptionHeight="44" ResizeBorderThickness="6" UseAeroCaptionButtons="True"/>
+  </WindowChrome.WindowChrome>
+
+  <Grid x:Name="Root">
+    <Grid.RenderTransform><TranslateTransform x:Name="RootShift" Y="0"/></Grid.RenderTransform>
+    <Grid.Triggers>
+      <EventTrigger RoutedEvent="Loaded">
+        <BeginStoryboard><Storyboard FillBehavior="Stop">
+          <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35"/>
+          <DoubleAnimation Storyboard.TargetName="RootShift" Storyboard.TargetProperty="Y" From="12" To="0" Duration="0:0:0.45">
+            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+          </DoubleAnimation>
+        </Storyboard></BeginStoryboard>
+      </EventTrigger>
+    </Grid.Triggers>
+
+    <Grid.RowDefinitions>
+      <RowDefinition Height="44"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <!-- Title bar drawn on glass; system caption buttons stay on the right -->
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+      <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource Icons}" FontSize="14" Foreground="{StaticResource Primary}" VerticalAlignment="Center"/>
+      <TextBlock Text="Vanguard Park" FontSize="12" Margin="10,0,0,0" Foreground="{StaticResource OnSurfaceVariant}" VerticalAlignment="Center"/>
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="28,12,28,28">
+
+        <!-- Hero status card -->
+        <Border Style="{StaticResource GlassCard}" Padding="0">
+          <Grid>
+            <Border CornerRadius="28" Background="{StaticResource GlassSheen}"/>
+            <Ellipse Width="320" Height="320" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-140,-110,0" Opacity="0.35" IsHitTestVisible="False">
+              <Ellipse.Fill>
+                <RadialGradientBrush>
+                  <GradientStop x:Name="OrbColor" Color="#FFD0BCFF" Offset="0"/>
+                  <GradientStop Color="#00D0BCFF" Offset="1"/>
+                </RadialGradientBrush>
+              </Ellipse.Fill>
+            </Ellipse>
+            <Grid Margin="28">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
+                <Border x:Name="StateChip" HorizontalAlignment="Left" CornerRadius="8" Padding="10,4" Background="{StaticResource PrimaryContainer}"
+                        BorderBrush="{StaticResource GlassStroke}" BorderThickness="1">
+                  <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="StateDot" Width="8" Height="8" Fill="{StaticResource Primary}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StateChipText" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" Foreground="{StaticResource OnPrimaryContainer}"/>
+                  </StackPanel>
+                </Border>
+                <TextBlock x:Name="StateTitle" FontSize="34" FontWeight="SemiBold" Margin="0,14,0,0" TextWrapping="Wrap"/>
+                <TextBlock x:Name="StateDetail" FontSize="14" Foreground="{StaticResource OnSurfaceVariant}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                  <TextBlock Text="&#xE7EF;" FontFamily="{StaticResource Icons}" FontSize="12" Foreground="{StaticResource OnSurfaceVariant}" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="ClientDetail" FontSize="12" Foreground="{StaticResource OnSurfaceVariant}" TextTrimming="CharacterEllipsis" Margin="8,0,0,0"/>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <Button x:Name="PlayButton" Style="{StaticResource FilledButton}" Click="Play_Click"
+                        AutomationProperties.Name="Play League of Legends" MinWidth="180">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE768;" FontFamily="{StaticResource Icons}" FontSize="16" VerticalAlignment="Center"/>
+                    <TextBlock Text="Play" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
+                <Button x:Name="RestartButton" Style="{StaticResource TonalButton}" Click="Restart_Click" Margin="0,10,0,0" Visibility="Collapsed">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE777;" FontFamily="{StaticResource Icons}" VerticalAlignment="Center"/>
+                    <TextBlock Text="Restart Windows now" Margin="8,0,0,0"/>
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+
+        <!-- Controls and settings -->
+        <UniformGrid x:Name="ControlsGrid" Columns="2" Margin="-8,8,-8,0">
+          <Border Style="{StaticResource GlassCard}" Margin="8">
+            <StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock Text="&#xE72E;" FontFamily="{StaticResource Icons}" FontSize="16" Foreground="{StaticResource Primary}" VerticalAlignment="Center"/>
+                <TextBlock Text="Vanguard" FontSize="16" FontWeight="SemiBold" Margin="10,0,0,0"/>
+              </StackPanel>
+              <TextBlock Text="Park it by hand, or turn it back on without playing." FontSize="13" Foreground="{StaticResource OnSurfaceVariant}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+              <WrapPanel>
+                <Button x:Name="ParkButton" Style="{StaticResource TonalButton}" Click="Park_Click" Margin="0,0,8,8">
+                  <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE769;" FontFamily="{StaticResource Icons}" VerticalAlignment="Center"/><TextBlock Text="Park now" Margin="8,0,0,0"/></StackPanel>
+                </Button>
+                <Button x:Name="UnparkButton" Style="{StaticResource TonalButton}" Click="Unpark_Click" Margin="0,0,8,8">
+                  <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7E8;" FontFamily="{StaticResource Icons}" VerticalAlignment="Center"/><TextBlock Text="Unpark" Margin="8,0,0,0"/></StackPanel>
+                </Button>
+                <Button Style="{StaticResource TonalButton}" Click="Refresh_Click" Margin="0,0,8,8" AutomationProperties.Name="Refresh status">
+                  <TextBlock Text="&#xE72C;" FontFamily="{StaticResource Icons}"/>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource GlassCard}" Margin="8">
+            <StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock Text="&#xE713;" FontFamily="{StaticResource Icons}" FontSize="16" Foreground="{StaticResource Primary}" VerticalAlignment="Center"/>
+                <TextBlock Text="Automation" FontSize="16" FontWeight="SemiBold" Margin="10,0,0,0"/>
+              </StackPanel>
+              <CheckBox x:Name="ParkOnExit" Style="{StaticResource Switch}" Click="Setting_Changed"
+                        Content="Park when League closes"/>
+              <CheckBox x:Name="LaunchAfterRestart" Style="{StaticResource Switch}" Click="Setting_Changed"
+                        Content="Launch League after the restart"/>
+            </StackPanel>
+          </Border>
+        </UniformGrid>
+
+        <!-- Activity -->
+        <Border Style="{StaticResource GlassCard}" Margin="0,8,0,0" Padding="24,20">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+              <TextBlock Text="&#xE81C;" FontFamily="{StaticResource Icons}" FontSize="16" Foreground="{StaticResource Primary}" VerticalAlignment="Center"/>
+              <TextBlock Text="Activity" FontSize="16" FontWeight="SemiBold" Margin="10,0,0,0"/>
+            </StackPanel>
+            <ItemsControl x:Name="ActivityList" AutomationProperties.Name="Activity log">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Background="{StaticResource GlassFill}" CornerRadius="12" Padding="12,8" Margin="0,0,0,6">
+                    <TextBlock Text="{Binding}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="{StaticResource OnSurfaceVariant}" TextWrapping="Wrap"/>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock x:Name="ActivityEmpty" Text="Nothing yet. Press Play when you want a game." FontSize="13" Foreground="{StaticResource OnSurfaceVariant}"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Window>
